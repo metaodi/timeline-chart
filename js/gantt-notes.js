@@ -126,17 +126,30 @@ export function linkify(text) {
   return nodes;
 }
 
+/**
+ * Size of the chart's text relative to Pele's default (the Text size setting): the
+ * axis labels are 12px at 100 %. Lets the app's own additions grow with the text.
+ */
+export function textScale(svg) {
+  const size = Number(svg?.querySelector('.pele-axis')?.getAttribute('font-size'));
+  return size > 0 ? size / 12 : 1;
+}
+
 /** Numbered notes below the chart; the SVG grows accordingly. */
 function appendFootnotes(svg, notes) {
   const vb = svg.viewBox?.baseVal;
-  const width = vb?.width || Number(svg.getAttribute('width')) || 800;
-  const height = vb?.height || Number(svg.getAttribute('height')) || 400;
+  const fullWidth = vb?.width || Number(svg.getAttribute('width')) || 800;
+  // laid out at 100 % and scaled as a whole, so it grows with the chart's text
+  const k = textScale(svg);
+  const width = fullWidth / k;
+  const height = (vb?.height || Number(svg.getAttribute('height')) || 400) / k;
   const size = 12;
   const lineHeight = 17;
   const left = 16;
   const max = Math.max(30, Math.floor((width - 2 * left - 24) / (size * 0.55)));
   const group = document.createElementNS(SVG, 'g');
   group.setAttribute('class', 'tb-notes');
+  if (k !== 1) group.setAttribute('transform', `scale(${k})`);
   group.setAttribute('font-size', String(size));
   let y = height + 4;
   const rule = document.createElementNS(SVG, 'path');
@@ -165,7 +178,7 @@ function appendFootnotes(svg, notes) {
     });
   }
   svg.append(group);
-  const total = y + 12;
-  svg.setAttribute('viewBox', `0 0 ${width} ${total}`);
+  const total = Math.ceil((y + 12) * k);
+  svg.setAttribute('viewBox', `0 0 ${fullWidth} ${total}`);
   if (svg.hasAttribute('height')) svg.setAttribute('height', String(total));
 }

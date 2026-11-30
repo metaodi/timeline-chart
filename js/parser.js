@@ -2,7 +2,7 @@
  * Parse Mermaid timeline code back into the editor model (see model.js).
  * Lenient on purpose: unknown lines are reported as warnings, not errors.
  */
-import { emptyTimeline, newPeriod, THEMES, APP_THEME_KEY } from './model.js';
+import { emptyTimeline, newPeriod, THEMES, APP_THEME_KEY, TEXT_SIZE_KEY, TEXT_SIZES } from './model.js';
 import { parseGanttMermaid } from './gantt.js';
 
 /** Turn Mermaid text back into editor text: <br> -> newline, entity codes -> chars. */
@@ -31,6 +31,8 @@ function readFrontmatter(block, t) {
   const appTheme = app?.slice(APP_THEME_KEY.length).trim();
   if (THEMES.includes(appTheme)) t.theme = appTheme;
   if (/^\s*disableMulticolor:\s*true\b/m.test(block)) t.disableMulticolor = true;
+  const size = Number(block.split('\n').map((l) => l.trim()).find((l) => l.startsWith(TEXT_SIZE_KEY))?.slice(TEXT_SIZE_KEY.length));
+  if (TEXT_SIZES.includes(size)) t.textSize = size;
 }
 
 /**

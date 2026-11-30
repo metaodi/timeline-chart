@@ -9,12 +9,11 @@
 const SVG = 'http://www.w3.org/2000/svg';
 /** `<br>`, `<br/>`, `<br />` in any case. */
 const LINE_BREAK = /<br\s*\/?>/gi;
-const FONT = 13; // Pele's size of deadline labels
-const LINE_H = 16;
-const ASCENT = FONT * 0.8;
-const DESCENT = FONT * 0.25;
+const FONT = 13; // Pele's size of deadline labels at 100 % (the Text size setting scales it)
 const GAP = 6; // horizontal space kept between labels
 const V_GAP = 3; // vertical space between a label and one moved below it
+/** Line height and extent above / below the baseline for a font size. */
+const metrics = (font) => ({ lineH: (font * 16) / 13, ascent: font * 0.8, descent: font * 0.25 });
 
 /** Lines of a label: split at `<br>`, empty lines dropped. */
 export function labelLines(name) {
@@ -34,9 +33,11 @@ export function plainName(name) {
  * before it (in reading order: top to bottom, left to right); then it moves
  * down below that one.
  * @param {{ x0: number, x1: number, y: number, lines: number }[]} labels y = baseline of the first line
+ * @param {number} [font] font size of the labels (px)
  * @returns {number[]} new baselines, in the order given
  */
-export function stackLabels(labels) {
+export function stackLabels(labels, font = FONT) {
+  const { lineH: LINE_H, ascent: ASCENT, descent: DESCENT } = metrics(font);
   const order = labels.map((l, i) => i).sort((a, b) => labels[a].y - labels[b].y || labels[a].x0 - labels[b].x0);
   const placed = [];
   const ys = [];
@@ -75,6 +76,8 @@ export function breakDeadlineLabels(svg, state) {
     return { el, lines: task?.type === 'deadline' ? labelLines(task.name) : [] };
   });
   if (!labels.some((l) => l.lines.length > 1)) return;
+  const font = Number(svg.querySelector('.pele-vert-labels')?.getAttribute('font-size')) || FONT;
+  const { lineH: LINE_H } = metrics(font);
 
   const boxes = labels.map(({ el, lines }) => {
     const x = Number(el.getAttribute('x')) || 0;
@@ -90,13 +93,13 @@ export function breakDeadlineLabels(svg, state) {
       });
     }
     const texts = lines.length > 1 ? lines : [el.textContent];
-    const width = Math.max(...texts.map((s, i) => measure(el, i, s, lines.length > 1)));
+    const width = Math.max(...texts.map((s, i) => measure(el, i, s, lines.length > 1, font)));
     const anchor = el.getAttribute('text-anchor') || 'start';
     const x0 = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
     return { x0, x1: x0 + width, y, lines: Math.max(1, texts.length) };
   });
 
-  const ys = stackLabels(boxes);
+  const ys = stackLabels(boxes, font);
   let oldBottom = -Infinity;
   let newBottom = -Infinity;
   boxes.forEach((b, i) => {
@@ -114,7 +117,7 @@ export function breakDeadlineLabels(svg, state) {
 }
 
 /** Width of a label (line i), measured when the SVG is laid out, estimated otherwise. */
-function measure(el, i, text, split) {
+function measure(el, i, text, split, font) {
   try {
     const node = split ? el.children[i] : el;
     const w = node?.getComputedTextLength?.();
@@ -122,5 +125,5 @@ function measure(el, i, text, split) {
   } catch {
     /* not laid out */
   }
-  return text.length * FONT * 0.58;
+  return text.length * font * 0.58;
 }

@@ -10,6 +10,10 @@ Diagrams are rendered with [Pele](https://pele.run), a fast, lightweight Mermaid
   neighbouring section; <kbd>Esc</kbd> cancels a drag.
 - **Live preview** rendered by Pele, horizontal (`LR`) or vertical (`TD`), with colour presets; the title can be
   centred (Pele default) or aligned left (applied to preview and PNG/SVG export)
+- **Text size** (100 %, 125 %, 150 %): bigger text for documents and slides. Pele lays the chart out with the bigger
+  text (bars, rows and axis grow with it), legend and notes are scaled along. Tip for a chart in a Word document:
+  a fixed Gantt width of about 650–800 px plus 125–150 % keeps the text readable at text-column width. Kept as a YAML
+  comment `# timeline-builder text-size: 125` in the frontmatter (the Pele playground shows 100 %).
 - **Responsive diagrams**: the preview re-lays out to the available width; on narrow screens a wide horizontal
   timeline switches to vertical automatically (toggle "Responsive"). Pinch/scroll zoom is built in.
 - **Resizable editor** (desktop): drag the divider between editor and preview (or focus it and use ←/→, Shift for

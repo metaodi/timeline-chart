@@ -60,6 +60,11 @@ post-processing on the SVG, in this order:
 6. `addLegend` – appends the legend row below the axis, grows the viewBox
 7. `addNotes` – appends footnotes below that, grows the viewBox (preview then calls `mounted.zoom.refresh()`)
 
+Both pass Pele's `fontSize` render option (`peleFontSize(state)`, Text size setting `state.textSize` = 100 | 125 | 150 %
+of 16px, kept as `# timeline-builder text-size: N` in the frontmatter). Pele lays out with it; the app's own additions
+follow: legend and notes are laid out at 100 % and scaled as a group (`textScale(svg)` = axis font size / 12),
+deadline labels read their font size from the SVG, `milestoneSpan()` takes the scale.
+
 Export post-processes the SVG attached off screen (text widths are measured with `getComputedTextLength`). Export
 additionally: `applyVars` (theme variables on the root) and, in `svgMarkup`, `inlineCssVars` + a background
 `<rect>`. The PNG is rasterised at `state.pngSize` (`2x` density or `1920px` width, `pngScale()` in `export.js`,
@@ -118,6 +123,8 @@ so older files still load.
 - A milestone given as a range is drawn in the **middle** of the range. Compact mode uses this: milestones are written
   as label-wide ranges centred on the date so close milestones get separate rows (clamped to the chart span so the
   axis doesn't grow). Import reads the middle back.
+- Render option `fontSize` (default 16) scales all text **and** the layout (rows, bars, axis); axis labels are
+  `0.75 × fontSize`, deadline labels `0.8125 ×`. `mount()` and `update()` take it too.
 - `useWidth` (frontmatter `gantt:`) sets the chart width; `maxWidth` render option clamps it.
 - `mount()` re-lays out on resize and may switch timelines LR→TD on narrow screens (`autoDirection`). Its zoom caches the
   viewBox → call `mounted.zoom.refresh()` after changing the SVG size. `mounted.refresh()` does **not** re-render when

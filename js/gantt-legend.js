@@ -8,7 +8,7 @@
  * Works on a rendered Pele SVG (preview or export), after styleGantt/alignTitle
  * and before addNotes (the notes go below the legend).
  */
-import { noteEntries, superscript } from './gantt-notes.js';
+import { noteEntries, superscript, textScale } from './gantt-notes.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const STATUS_ORDER = ['', 'active', 'done', 'crit'];
@@ -94,8 +94,11 @@ export function addLegend(svg, state) {
   const items = legendItems(g);
   if (!items.length) return;
   const vb = svg.viewBox?.baseVal;
-  const width = vb?.width || Number(svg.getAttribute('width')) || 800;
-  const height = vb?.height || Number(svg.getAttribute('height')) || 400;
+  const fullWidth = vb?.width || Number(svg.getAttribute('width')) || 800;
+  // laid out at 100 % and scaled as a whole, so it grows with the chart's text
+  const k = textScale(svg);
+  const width = fullWidth / k;
+  const height = (vb?.height || Number(svg.getAttribute('height')) || 400) / k;
   const size = 12;
   const charW = size * 0.58;
   const margin = 16;
@@ -113,7 +116,7 @@ export function addLegend(svg, state) {
     rowW += (rows.at(-1).length ? gap : 0) + w;
     rows.at(-1).push(it);
   }
-  const group = el('g', { class: 'tb-legend', 'font-size': size });
+  const group = el('g', { class: 'tb-legend', 'font-size': size, ...(k !== 1 ? { transform: `scale(${k})` } : {}) });
   const lineH = 20;
   let y = height + 6;
   for (const row of rows) {
@@ -127,7 +130,7 @@ export function addLegend(svg, state) {
     y += lineH;
   }
   svg.append(group);
-  const total = y + 2;
-  svg.setAttribute('viewBox', `0 0 ${width} ${total}`);
+  const total = Math.ceil((y + 2) * k);
+  svg.setAttribute('viewBox', `0 0 ${fullWidth} ${total}`);
   if (svg.hasAttribute('height')) svg.setAttribute('height', String(total));
 }

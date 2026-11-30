@@ -14,7 +14,7 @@ import { addNotes } from './gantt-notes.js';
 import { addLegend } from './gantt-legend.js';
 import { collapseCalendarRows } from './gantt-collapse.js';
 import { emptyGantt, newGanttSection, widthRange } from './gantt.js';
-import { toMermaid, normalize, isEmpty, newPeriod, newSection, THEMES, KINDS, getKind, stripKind, setKind } from './model.js';
+import { toMermaid, normalize, isEmpty, newPeriod, newSection, THEMES, TEXT_SIZES, peleFontSize, KINDS, getKind, stripKind, setKind } from './model.js';
 import { parseMermaid } from './parser.js';
 import { generateSprints, sprintPlanFromConfig } from './generator.js';
 import { EXAMPLES, DEFAULT_EXAMPLE, GANTT_EXAMPLE, nextMonday as nextMondayIso } from './examples.js';
@@ -306,6 +306,7 @@ function renderSettings() {
   $('#title-left').checked = state.titleAlign === 'left';
   $$('input[name="direction"]').forEach((r) => (r.checked = r.value === state.direction));
   $('#theme').value = state.theme;
+  $('#text-size').value = String(state.textSize);
   $('#multicolor').checked = !state.disableMulticolor;
   renderPngSize();
   $('#accTitle').value = state.accTitle;
@@ -351,6 +352,12 @@ function bindSettings() {
       update();
     }),
   );
+  $('#text-size').innerHTML = TEXT_SIZES.map((v) => `<option value="${v}">${v} %</option>`).join('');
+  $('#text-size').addEventListener('change', (ev) => {
+    snapshot();
+    state.textSize = Number(ev.target.value);
+    update();
+  });
   $('#theme').addEventListener('change', (ev) => {
     snapshot();
     state.theme = ev.target.value;
@@ -427,6 +434,7 @@ function previewOptions() {
     // Gantt: always lay out at the chart's own width (useWidth in the code). On
     // desktop it scrolls horizontally, on phones it scales down (zoom for details).
     ...(state.mode === 'gantt' ? { maxWidth: widthRange(state.gantt).max } : {}),
+    fontSize: peleFontSize(state), // Text size setting: Pele lays out with the bigger text
     zoom: 'auto',
     onError: showError,
     // Runs after every (re-)layout, including resizes.
@@ -507,7 +515,7 @@ function exportSvg() {
   }
   try {
     // Same width as the preview (e.g. the wide view): what you see is what you export.
-    const { svg } = render(previewCode(), { padding: 16 });
+    const { svg } = render(previewCode(), { padding: 16, fontSize: peleFontSize(state) });
     const el = document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, true);
     const vars = themeVars(state.theme, state.disableMulticolor);
     applyVars(el, vars);

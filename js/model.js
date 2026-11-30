@@ -39,6 +39,12 @@ export const DIRECTIONS = ['LR', 'TD'];
 export const THEMES = ['default', 'neutral', 'dark', 'forest', 'base', 'ebp'];
 /** YAML comment in the frontmatter naming an app theme that Mermaid doesn't know (read back by the parser). */
 export const APP_THEME_KEY = '# timeline-builder theme:';
+/** YAML comment in the frontmatter with the text size (read back by the parser). */
+export const TEXT_SIZE_KEY = '# timeline-builder text-size:';
+/** Text sizes in % of Pele's default (16px base); the layout grows with the text. */
+export const TEXT_SIZES = [100, 125, 150];
+/** Pele's `fontSize` render option for a text size. */
+export const peleFontSize = (t) => (16 * (TEXT_SIZES.includes(t?.textSize) ? t.textSize : 100)) / 100;
 
 /**
  * Item types. Mermaid timelines have no native milestone/deadline concept, so a
@@ -83,6 +89,7 @@ export function emptyTimeline() {
     theme: 'default',
     disableMulticolor: false,
     titleAlign: 'center', // 'center' | 'left' (applied to the rendered SVG, not part of Mermaid)
+    textSize: 100, // % of Pele's text size (TEXT_SIZES): bigger text for documents, the layout grows with it
     pngSize: DEFAULT_PNG_SIZE, // PNG export: pixel density ("2x") or target width ("1920px"), see export.js
     accTitle: '',
     accDescr: '',
@@ -123,6 +130,7 @@ export function normalize(data) {
   for (const k of ['title', 'accTitle', 'accDescr']) d[k] = String(d[k] ?? '');
   d.titleAlign = d.titleAlign === 'left' ? 'left' : 'center';
   d.pngSize = cleanPngSize(d.pngSize) || DEFAULT_PNG_SIZE;
+  d.textSize = TEXT_SIZES.includes(Number(d.textSize)) ? Number(d.textSize) : 100;
   return d;
 }
 
@@ -172,6 +180,8 @@ function frontmatter(t) {
     out.push(`  theme: ${mermaid}`);
     if (mermaid !== t.theme) out.push(`  ${APP_THEME_KEY} ${t.theme}`);
   }
+  // Pele's fontSize is a render option, not Mermaid: kept as a YAML comment
+  if (t.textSize && t.textSize !== 100) out.push(`  ${TEXT_SIZE_KEY} ${t.textSize}`);
   if (t.disableMulticolor && t.mode === 'timeline') out.push('  timeline:', '    disableMulticolor: true');
   // Compact: bars that don't overlap share a row, so sprints sit side by side instead of a "staircase".
   // "compact": entries that don't overlap share a row (packed by start date);
