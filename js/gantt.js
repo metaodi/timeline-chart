@@ -421,8 +421,8 @@ export function taskLine(task, when, id = '', span = 0) {
 }
 
 /** Days a milestone's diamond and label take up on each side of its date. */
-export function milestoneSpan(name, pxPerDay) {
-  const px = String(name).trim().length * 7.5 + 40; // label (≈13px font) + diamond + gap
+export function milestoneSpan(name, pxPerDay, textScale = 1) {
+  const px = (String(name).trim().length * 7.5 + 40) * textScale; // label (≈13px font at 100 %) + diamond + gap
   return Math.max(1, Math.min(90, Math.ceil(px / Math.max(pxPerDay, 0.1))));
 }
 /**
@@ -531,7 +531,7 @@ export function toGanttMermaid(t, frontmatter = []) {
           const room = Math.min((d - scale.start) / 864e5, (scale.end - d) / 864e5 + 1);
           // (with end dates the label also holds the date)
           const label = showsEndDate(g, task) ? `${task.name} 00.00.0000` : task.name;
-          span = Math.min(milestoneSpan(label, scale.pxPerDay), Math.floor(room));
+          span = Math.min(milestoneSpan(label, scale.pxPerDay, (t.textSize || 100) / 100), Math.floor(room));
         }
         return taskLine(task, when, `g${si}t${ti}`, span);
       })
