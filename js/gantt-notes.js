@@ -8,6 +8,7 @@
  */
 import { scheduleGantt } from './gantt.js';
 import { formatDate } from './generator.js';
+import { plainName } from './gantt-deadlines.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -18,7 +19,7 @@ export function noteEntries(gantt) {
   const out = [];
   (gantt.sections ?? []).forEach((sec, si) =>
     sec.tasks.forEach((t, ti) => {
-      if (String(t.note ?? '').trim()) out.push({ id: `g${si}t${ti}`, name: t.name.trim(), note: t.note.trim(), n: out.length + 1 });
+      if (String(t.note ?? '').trim()) out.push({ id: `g${si}t${ti}`, name: plainName(t.name), note: t.note.trim(), n: out.length + 1 });
     }),
   );
   return out;
@@ -66,7 +67,7 @@ export function addNotes(svg, state) {
     if (m) {
       const task = g.sections[Number(m[1])]?.tasks[Number(m[2])];
       if (!task) continue;
-      lines = [task.name.trim(), range(dates[Number(m[1])][Number(m[2])], task.type), String(task.note ?? '').trim(), task.link?.trim() ? `↗ ${task.link.trim()}` : ''];
+      lines = [plainName(task.name), range(dates[Number(m[1])][Number(m[2])], task.type), String(task.note ?? '').trim(), task.link?.trim() ? `↗ ${task.link.trim()}` : ''];
       // linked entries: a small arrow after the name
       const label = el.querySelector('text.pele-label');
       if (task.link?.trim() && label) {

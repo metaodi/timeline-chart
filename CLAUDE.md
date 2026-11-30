@@ -37,6 +37,7 @@ Plain ES modules in `js/`, one global app state (plain JSON) in `app.js`, re-ren
 | `gantt-style.js` | colours bars per section, neutral PIs/sprints, statuses, row stripes, shortens labels |
 | `gantt-notes.js` | tooltips, numbered notes below the chart, link markers |
 | `gantt-axis.js` | translates the axis labels' month/weekday names (`axisLang`; Pele only writes English) |
+| `gantt-deadlines.js` | line breaks (`<br>`) in deadline labels: splits them, restacks overlapping labels, grows the chart |
 | `gantt-legend.js` | legend row below the axis, right-aligned, only elements that occur (`legendItems`) |
 | `svg-title.js` | left-aligned title |
 | `svg-vars.js` | resolves CSS `var()` to concrete colours for SVG export |
@@ -54,9 +55,10 @@ post-processing on the SVG, in this order:
 1. `collapseCalendarRows` (only gantt + layout `ordered`) – must run first, the others read positions
 2. `styleGantt` – returns the ids of labels drawn on bars (used by `pele-css.js`)
 3. `localizeAxis` – translates the tick labels (`g.pele-axis text`) when `axisLang` is set
-4. `alignTitle`
-5. `addLegend` – appends the legend row below the axis, grows the viewBox
-6. `addNotes` – appends footnotes below that, grows the viewBox (preview then calls `mounted.zoom.refresh()`)
+4. `breakDeadlineLabels` – splits deadline labels at `<br>`, moves overlapping ones down, grows the viewBox
+5. `alignTitle`
+6. `addLegend` – appends the legend row below the axis, grows the viewBox
+7. `addNotes` – appends footnotes below that, grows the viewBox (preview then calls `mounted.zoom.refresh()`)
 
 Export post-processes the SVG attached off screen (text widths are measured with `getComputedTextLength`). Export
 additionally: `applyVars` (theme variables on the root) and, in `svgMarkup`, `inlineCssVars` + a background
@@ -124,6 +126,8 @@ so older files still load.
   `fill` either (CSS can't tell inside/outside → `pele-css.js` uses the ids from `styleGantt`).
 - In the preview, links are handled by `mount` (no `<a>`); in `render()` output the task is wrapped in `<a href>`.
   Unsafe schemes (`javascript:`) are filtered by Pele.
+- Gantt task names: `<br>` is drawn as a space (no multi-line labels) → deadlines are split by
+  `gantt-deadlines.js`; tooltips and footnotes use `plainName()`. Pele stacks overlapping deadline labels in 20px rows.
 - Escape text for the grammar: timeline `#` → `#35;`, `: ` → `#58;`; gantt names `#:;` in **one pass**
   (`#${code};`), otherwise the inserted entities get escaped again.
 
