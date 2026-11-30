@@ -8,6 +8,7 @@ import { bindSplitter } from './splitter.js';
 import { styleGantt } from './gantt-style.js';
 import { peleCss } from './pele-css.js';
 import { alignTitle } from './svg-title.js';
+import { localizeAxis } from './gantt-axis.js';
 import { addNotes } from './gantt-notes.js';
 import { addLegend } from './gantt-legend.js';
 import { collapseCalendarRows } from './gantt-collapse.js';
@@ -432,6 +433,7 @@ function previewOptions() {
       const svg = $('#preview svg.pele');
       collapseCalendarRows(svg, state);
       insideLabels = styleGantt(svg, state);
+      localizeAxis(svg, state);
       alignTitle(svg, state.titleAlign);
       if (state.mode === 'gantt') {
         addLegend(svg, state);
@@ -515,6 +517,7 @@ function exportSvg() {
     try {
       collapseCalendarRows(el, state);
       styleGantt(el, state);
+      localizeAxis(el, state);
       alignTitle(el, state.titleAlign);
       if (state.mode === 'gantt') {
         addLegend(el, state);

@@ -80,6 +80,8 @@ data.
   line per month) and *05.01.2027*, or *Custom…*: any label format (Mermaid `axisFormat`, strftime: `%d` day, `%m`
   month, `%Y` year, `%b` Jan, `%V` week number, e.g. `KW %V`) and a tick interval in days, weeks or months (or
   automatic: one per sprint). Both are standard Mermaid (`axisFormat`, `tickInterval`) and come back on import.
+  Month and weekday names in **English or German** (*Deutsch*: Mär, Mai, Okt, Dez …; Pele only writes English, the
+  app translates the labels in the preview and in exports; kept as `%% axis-language de`).
 - Change a duration or the plan start and everything that follows moves with it.
 - **Row stripes**: the alternating row colours are configurable next to the plan start – *Standard* (grey / none),
   *Subtle grey* (grey / a lighter grey mixed from the theme), *No stripes*, or two custom colours.

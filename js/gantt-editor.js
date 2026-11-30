@@ -3,7 +3,7 @@
  * epics…) and tasks defined by a start rule and a duration. Concrete dates are
  * computed by scheduleGantt() and shown under each task.
  */
-import { TASK_TYPES, STATUSES, LOOKS, END_DATE_MODES, END_DATE_FORMATS, showsEndDate, AXIS_PRESETS, TICK_UNITS, DURATION_UNITS, SECTION_COLOURS, ROW_PRESETS, scheduleGantt, sectionColour, newTask, newGanttSection, newPlanSprint, newPlanPI, cleanWidthRange, widthRange, widthLabel, WIDTH_LIMITS } from './gantt.js';
+import { TASK_TYPES, STATUSES, LOOKS, END_DATE_MODES, END_DATE_FORMATS, showsEndDate, AXIS_PRESETS, AXIS_LANGUAGES, TICK_UNITS, DURATION_UNITS, SECTION_COLOURS, ROW_PRESETS, scheduleGantt, sectionColour, newTask, newGanttSection, newPlanSprint, newPlanPI, cleanWidthRange, widthRange, widthLabel, WIDTH_LIMITS } from './gantt.js';
 import { themeVars, rowColour, themeColour } from './themes.js';
 import { sortable, moveBetween } from './drag.js';
 import { formatDate, isoDate, nextName } from './generator.js';
@@ -320,6 +320,9 @@ export function createGanttEditor(root, api) {
         </select>`
             : ''
         }
+        <select data-gaxis="lang" aria-label="Language of the month names" title="Language of the month and weekday names">
+          ${AXIS_LANGUAGES.map((l) => option(l.id, l.label, l.id === g().axisLang)).join('')}
+        </select>
       </div>`;
   }
 
@@ -599,6 +602,10 @@ export function createGanttEditor(root, api) {
     }
     if (el.dataset.gaxis) {
       const which = el.dataset.gaxis;
+      if (which === 'lang') {
+        api.change(() => (g().axisLang = AXIS_LANGUAGES.some((l) => l.id === el.value) ? el.value : ''));
+        return;
+      }
       if (which === 'preset') {
         const p = AXIS_PRESETS.find((x) => x.id === el.value);
         axisCustom = !p;

@@ -36,6 +36,7 @@ Plain ES modules in `js/`, one global app state (plain JSON) in `app.js`, re-ren
 | `gantt-collapse.js` | "In my order" layout: collapses PI/sprint rows of Pele's non-compact layout |
 | `gantt-style.js` | colours bars per section, neutral PIs/sprints, statuses, row stripes, shortens labels |
 | `gantt-notes.js` | tooltips, numbered notes below the chart, link markers |
+| `gantt-axis.js` | translates the axis labels' month/weekday names (`axisLang`; Pele only writes English) |
 | `gantt-legend.js` | legend row below the axis, right-aligned, only elements that occur (`legendItems`) |
 | `svg-title.js` | left-aligned title |
 | `svg-vars.js` | resolves CSS `var()` to concrete colours for SVG export |
@@ -52,9 +53,10 @@ post-processing on the SVG, in this order:
 
 1. `collapseCalendarRows` (only gantt + layout `ordered`) – must run first, the others read positions
 2. `styleGantt` – returns the ids of labels drawn on bars (used by `pele-css.js`)
-3. `alignTitle`
-4. `addLegend` – appends the legend row below the axis, grows the viewBox
-5. `addNotes` – appends footnotes below that, grows the viewBox (preview then calls `mounted.zoom.refresh()`)
+3. `localizeAxis` – translates the tick labels (`g.pele-axis text`) when `axisLang` is set
+4. `alignTitle`
+5. `addLegend` – appends the legend row below the axis, grows the viewBox
+6. `addNotes` – appends footnotes below that, grows the viewBox (preview then calls `mounted.zoom.refresh()`)
 
 Export post-processes the SVG attached off screen (text widths are measured with `getComputedTextLength`). Export
 additionally: `applyVars` (theme variables on the root) and, in `svgMarkup`, `inlineCssVars` + a background
@@ -82,6 +84,7 @@ included). On phones both use the code's own width.
   desktop preview's widening (`previewCode()`); `%% chart-width <min|auto> <max|auto>`.
   `axisFormat` (strftime, `''` = `%d %b`) and `tickInterval` (`Nday|Nweek|Nmonth`, `''` = one per sprint): written as
   Mermaid `axisFormat` / `tickInterval`; on import a tick equal to the sprint length becomes `''` again.
+  `axisLang` (`''` = English | `de`): language of month/weekday names on the axis, `%% axis-language de`.
 - Task `id` (`t…`) is stable (for `after:` refs). **In the Mermaid code** tasks are `g<section>t<index>`, sprints `sN`,
   PIs `piN` – styling, notes, links and the playground CSS address elements by these `data-id`s.
 
@@ -89,7 +92,7 @@ included). On phones both use the code's own width.
 
 Concrete dates only (Mermaid can't express our scheduling). Everything Mermaid can't hold goes into `%%` comments
 that the importer reads back: `%% sprint-calendar …`, `%% sprint-plan [json]`, `%% section-colours …`,
-`%% row-colours …`, `%% notes {json}`, `%% task-looks {json}`, `%% end-dates <mode> <format>`, `%% end-date-tasks {json}`, `%% chart-width …`. App-only themes (e.g. `ebp`)
+`%% row-colours …`, `%% notes {json}`, `%% task-looks {json}`, `%% end-dates <mode> <format>`, `%% end-date-tasks {json}`, `%% chart-width …`, `%% axis-language …`. App-only themes (e.g. `ebp`)
 write the closest Mermaid theme plus a YAML comment `# timeline-builder theme: …` in the frontmatter. Links use standard `click <id> href "…"`. Layout = presence of
 `displayMode: compact` in the frontmatter; `useWidth` sets the chart width. Durations/`after` rules come back as
 fixed sprints/dates on import (share links, autosave and exported PNG/SVG files keep the full state).
