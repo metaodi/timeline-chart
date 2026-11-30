@@ -58,6 +58,8 @@ data.
 - **Sections** (teams, epics, workstreams) contain **bars**, **milestones** ◆ and **deadlines** (vertical line).
   Milestones close to each other get their own rows: in the code a milestone is written as a range as wide as its
   label, centred on its date (Pele draws the diamond in the middle), so the compact layout sees them overlap.
+  A deadline label can span several lines: write `<br>` in its name (`Report<br>draft to client`). The code keeps the
+  `<br>` (standard Mermaid); the app splits the label after rendering and moves labels below it down where needed.
 - **Notes** (📝): keep names short and put details in a note. Every entry shows a **tooltip** on hover (name, dates,
   note, link) in the preview and in exported SVGs. With *Notes below chart* entries get a number (¹) and the notes are
   listed under the chart – visible in PNGs and prints too. URLs in notes become links.

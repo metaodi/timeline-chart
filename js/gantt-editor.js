@@ -115,7 +115,7 @@ export function createGanttEditor(root, api) {
       task.type === 'task'
         ? `<label>Start ${startSelect(task, s, t, cal, planStart)}</label><label>Duration ${durationInputs(task, s, t, cal)}</label>`
         : `<label>On ${startSelect(task, s, t, cal, planStart)}</label>`;
-    const placeholder = task.type === 'task' ? 'Feature, epic, story…' : task.type === 'milestone' ? 'Release, demo…' : 'Code freeze, deadline…';
+    const placeholder = task.type === 'task' ? 'Feature, epic, story…' : task.type === 'milestone' ? 'Release, demo…' : 'Code freeze, deadline… (<br> = new line)';
     return `<li class="gtask type-${task.type} status-${task.status || 'planned'}" data-gt="${t}">
       <div class="gtask-head">
         <span class="drag-handle drag-task" title="Drag to move – also to another section" aria-hidden="true">⠿</span>

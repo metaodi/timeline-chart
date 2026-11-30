@@ -9,6 +9,7 @@ import { styleGantt } from './gantt-style.js';
 import { peleCss } from './pele-css.js';
 import { alignTitle } from './svg-title.js';
 import { localizeAxis } from './gantt-axis.js';
+import { breakDeadlineLabels } from './gantt-deadlines.js';
 import { addNotes } from './gantt-notes.js';
 import { addLegend } from './gantt-legend.js';
 import { collapseCalendarRows } from './gantt-collapse.js';
@@ -434,6 +435,7 @@ function previewOptions() {
       collapseCalendarRows(svg, state);
       insideLabels = styleGantt(svg, state);
       localizeAxis(svg, state);
+      breakDeadlineLabels(svg, state);
       alignTitle(svg, state.titleAlign);
       if (state.mode === 'gantt') {
         addLegend(svg, state);
@@ -518,6 +520,7 @@ function exportSvg() {
       collapseCalendarRows(el, state);
       styleGantt(el, state);
       localizeAxis(el, state);
+      breakDeadlineLabels(el, state);
       alignTitle(el, state.titleAlign);
       if (state.mode === 'gantt') {
         addLegend(el, state);
