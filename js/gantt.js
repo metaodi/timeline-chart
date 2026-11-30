@@ -85,6 +85,11 @@ export const AXIS_PRESETS = [
   { id: 'month', label: 'Axis by month 01.2027', format: '%m.%Y', tick: '1month' },
   { id: 'dmy', label: 'Axis 05.01.2027', format: '%d.%m.%Y', tick: '' },
 ];
+/** Language of the month and weekday names on the time axis ('' = English, as Pele writes them; see gantt-axis.js). */
+export const AXIS_LANGUAGES = [
+  { id: '', label: 'English' },
+  { id: 'de', label: 'Deutsch' },
+];
 /** Units of a custom tick interval (as Pele/Mermaid spell them). */
 export const TICK_UNITS = ['day', 'week', 'month'];
 const isTick = (t) => new RegExp(`^[1-9]\\d{0,2}(${TICK_UNITS.join('|')})$`).test(t ?? '');
@@ -93,6 +98,7 @@ export const cleanAxisFormat = (f) => String(f ?? '').replace(/[#;\r\n]/g, '').t
 const LOOKS_KEY = 'task-looks';
 const END_DATES_KEY = 'end-dates';
 const WIDTH_KEY = 'chart-width';
+const AXIS_LANG_KEY = 'axis-language';
 /** Automatic chart width range and the limits a user may set (px). */
 export const AUTO_WIDTH = { min: 1000, max: 4000 };
 export const WIDTH_LIMITS = { min: 300, max: 8000, step: 50 }; // also the width slider's range
@@ -138,6 +144,7 @@ export function emptyGantt() {
     endDateFormat: 'dmy', // see END_DATE_FORMATS
     axisFormat: '', // '' = DEFAULT_AXIS_FORMAT
     tickInterval: '', // '' = automatic
+    axisLang: '', // see AXIS_LANGUAGES
     minWidth: 0, // chart width range in px; 0 = automatic
     maxWidth: 0,
     sections: [],
@@ -222,6 +229,7 @@ export function normalizeGantt(g) {
   d.axisFormat = cleanAxisFormat(d.axisFormat);
   if (d.axisFormat === DEFAULT_AXIS_FORMAT) d.axisFormat = '';
   d.tickInterval = isTick(d.tickInterval) ? d.tickInterval : '';
+  d.axisLang = AXIS_LANGUAGES.some((l) => l.id === d.axisLang) ? d.axisLang : '';
   Object.assign(d, cleanWidthRange(d.minWidth, d.maxWidth));
   d.rows = [0, 1].map((i) => (isRowToken(d.rows?.[i]) ? d.rows[i].toLowerCase() : ROW_PRESETS.standard.rows[i]));
   d.pis = Array.isArray(d.pis) ? normalizePlan(d.pis) : sprintPlanFromConfig(d.calendar);
@@ -473,6 +481,8 @@ export function toGanttMermaid(t, frontmatter = []) {
   // ticks (and grid lines): as chosen, or one per sprint
   const tick = isTick(g.tickInterval) ? g.tickInterval : cal.sprints.length ? `${g.calendar.sprintWeeks}week` : '';
   if (tick) out.push(`  tickInterval ${tick}`);
+  // month names in another language: translated by this app after rendering
+  if (g.axisLang && AXIS_LANGUAGES.some((l) => l.id === g.axisLang)) out.push(`  %% ${AXIS_LANG_KEY} ${g.axisLang}`);
   if (tick.endsWith('week')) out.push('  weekday monday');
   if (g.excludeWeekends) out.push('  excludes weekends');
   out.push('  inclusiveEndDates');
@@ -632,6 +642,9 @@ export function parseGanttMermaid(code) {
         } else if (line.startsWith(`%% ${WIDTH_KEY} `)) {
           const [min, max] = line.slice(`%% ${WIDTH_KEY} `.length).trim().split(/\s+/);
           Object.assign(g, cleanWidthRange(min, max));
+        } else if (line.startsWith(`%% ${AXIS_LANG_KEY} `)) {
+          const lang = line.slice(`%% ${AXIS_LANG_KEY} `.length).trim();
+          if (AXIS_LANGUAGES.some((l) => l.id === lang)) g.axisLang = lang;
         } else if (line.startsWith(`%% ${END_DATES_KEY} `)) {
           for (const w of line.slice(`%% ${END_DATES_KEY} `.length).trim().split(/\s+/)) {
             if (END_DATE_MODES.some((x) => x.id && x.id === w)) g.endDates = w;
